@@ -5,6 +5,7 @@ import {
   Card,
   Col,
   Container,
+  Form,
   Row,
 } from "react-bootstrap";
 import books from "../data/fantasy.json";
@@ -18,9 +19,21 @@ const euro = new Intl.NumberFormat("it-IT", {
 class Books extends Component {
   state = {
     order: "title",
+    search: "",
+    maxPrice: "",
   };
   render() {
-    const sortedBooks = books.toSorted((a, b) => {
+    /* FILTRO DEI LIBRI PER TITOLO E PREZZO MASSIMO */
+    const filteredBooks = books
+      .filter((book) =>
+        book.title.toLowerCase().includes(this.state.search.toLowerCase()),
+      )
+      .filter(
+        (book) =>
+          this.state.maxPrice === "" ||
+          book.price <= Number(this.state.maxPrice),
+      );
+    const sortedBooks = filteredBooks.toSorted((a, b) => {
       if (this.state.order === "title") {
         return a.title.localeCompare(b.title);
       }
@@ -31,6 +44,34 @@ class Books extends Component {
     });
     return (
       <Container className="my-4">
+        {/* FILTRI: RICERCA PER TITOLO E PREZZO MASSIMO */}
+        <Row className="g-3 mb-3">
+          <Col md={8}>
+            <Form.Group controlId="searchTitle">
+              <Form.Label>Cerca un libro</Form.Label>
+              <Form.Control
+                type="text"
+                placeholder="Titolo..."
+                value={this.state.search}
+                onChange={(e) => this.setState({ search: e.target.value })}
+              />
+            </Form.Group>
+          </Col>
+          <Col md={4}>
+            <Form.Group controlId="maxPrice">
+              <Form.Label>Prezzo massimo</Form.Label>
+              <Form.Select
+                value={this.state.maxPrice}
+                onChange={(e) => this.setState({ maxPrice: e.target.value })}
+              >
+                <option value="">Tutti</option>
+                <option value="10">Fino a 10 €</option>
+                <option value="15">Fino a 15 €</option>
+                <option value="20">Fino a 20 €</option>
+              </Form.Select>
+            </Form.Group>
+          </Col>
+        </Row>
         {/* BOTTONI DI ORDINAMENTO */}
         <ButtonGroup className="mb-3">
           <Button
@@ -52,6 +93,8 @@ class Books extends Component {
             Prezzo ↓
           </Button>
         </ButtonGroup>
+        {/* NUMERO DI LIBRI TROVATI */}
+        <p className="text-secondary">{filteredBooks.length} libri trovati</p>
         {/* GRIGLIA DELLE CARD */}
         <Row className="g-3">
           {sortedBooks.map((book) => (
