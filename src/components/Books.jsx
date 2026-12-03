@@ -6,9 +6,11 @@ import {
   Col,
   Container,
   Form,
+  Modal,
   Row,
 } from "react-bootstrap";
 import books from "../data/fantasy.json";
+import CommentArea from "./CommentArea";
 
 /* FORMATO DEL PREZZO IN EURO */
 const euro = new Intl.NumberFormat("it-IT", {
@@ -21,6 +23,8 @@ class Books extends Component {
     order: "title",
     search: "",
     maxPrice: "",
+    selectedBook: null,
+    showReviews: false,
   };
   render() {
     /* FILTRO DEI LIBRI PER TITOLO E PREZZO MASSIMO */
@@ -99,7 +103,17 @@ class Books extends Component {
         <Row className="g-3">
           {sortedBooks.map((book) => (
             <Col xs={12} md={6} lg={3} key={book.asin}>
-              <Card className="h-100">
+              {/* AL CLICK SELEZIONO IL LIBRO E APRO LA MODALE */}
+              <Card
+                className={
+                  this.state.selectedBook?.asin === book.asin
+                    ? "h-100 book-card border-danger border-3"
+                    : "h-100 book-card"
+                }
+                onClick={() =>
+                  this.setState({ selectedBook: book, showReviews: true })
+                }
+              >
                 <Card.Img
                   variant="top"
                   src={book.img}
@@ -114,6 +128,23 @@ class Books extends Component {
             </Col>
           ))}
         </Row>
+        {/* MODALE DELLE RECENSIONI */}
+        <Modal
+          show={this.state.showReviews}
+          onHide={() => this.setState({ showReviews: false })}
+        >
+          <Modal.Header closeButton>
+            <Modal.Title className="fs-5">
+              Recensioni · {this.state.selectedBook?.title}
+            </Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            {" "}
+            {this.state.selectedBook && (
+              <CommentArea asin={this.state.selectedBook.asin} />
+            )}
+          </Modal.Body>
+        </Modal>
       </Container>
     );
   }
