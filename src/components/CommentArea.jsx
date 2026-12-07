@@ -16,9 +16,23 @@ class CommentArea extends Component {
     this.fetchComments();
   }
 
-  /* CHIAMATA API GET */
+  /* PARTE DOPO OGNI AGGIORNAMENTO: SE CAMBIA L'ASIN RIFACCIO LA GET */
+  componentDidUpdate(prevProps) {
+    if (prevProps.asin !== this.props.asin) {
+      this.fetchComments();
+    }
+  }
+
   /* CHIAMATA API GET */
   fetchComments = async () => {
+    /* SE NON C'È UN LIBRO SELEZIONATO NON FACCIO LA CHIAMATA */
+    if (!this.props.asin) {
+      this.setState({ comments: [], error: "", isLoading: false });
+      return;
+    }
+
+    this.setState({ isLoading: true, error: "" });
+
     try {
       const response = await fetch(COMMENTS_URL + this.props.asin, {
         headers: authHeaders(),
@@ -27,7 +41,7 @@ class CommentArea extends Component {
         throw new Error(`HTTP ${response.status}`);
       }
       const comments = await response.json();
-      this.setState({ comments, error: "" });
+      this.setState({ comments });
     } catch (error) {
       this.setState({ error: `Caricamento non riuscito (${error.message})` });
     } finally {
@@ -58,20 +72,35 @@ class CommentArea extends Component {
   render() {
     return (
       <>
-        <AddComment
-          asin={this.props.asin}
-          onCommentAdded={this.fetchComments}
-        />
-        {this.state.error && <p className="text-danger">{this.state.error}</p>}
-        <h6 className="fw-bold">Recensioni</h6>
-        {this.state.isLoading && <Spinner animation="border" />}
-        {!this.state.isLoading &&
-          !this.state.error &&
-          this.state.comments.length === 0 && <p>Nessuna recensione</p>}
-        <CommentList
-          comments={this.state.comments}
-          onDelete={this.deleteComment}
-        />
+        <h5 className="fw-bold">Recensioni</h5>
+
+        {!this.props.asin && (
+          <p className="text-secondary">
+            Seleziona un libro per vedere le recensioni
+          </p>
+        )}
+
+        {this.props.asin && (
+          <>
+            {/* FORM PER SCRIVERE UNA RECENSIONE */}
+            <AddComment
+              asin={this.props.asin}
+              onCommentAdded={this.fetchComments}
+            />
+
+            {this.state.error && (
+              <p className="text-danger">{this.state.error}</p>
+            )}
+            {this.state.isLoading && <Spinner animation="border" />}
+            {!this.state.isLoading &&
+              !this.state.error &&
+              this.state.comments.length === 0 && <p>Nessuna recensione</p>}
+            <CommentList
+              comments={this.state.comments}
+              onDelete={this.deleteComment}
+            />
+          </>
+        )}
       </>
     );
   }

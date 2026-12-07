@@ -1,16 +1,6 @@
 import { Component } from "react";
-import {
-  Button,
-  ButtonGroup,
-  Card,
-  Col,
-  Container,
-  Form,
-  Modal,
-  Row,
-} from "react-bootstrap";
+import { Button, ButtonGroup, Card, Col, Form, Row } from "react-bootstrap";
 import books from "../data/fantasy.json";
-import CommentArea from "./CommentArea";
 
 /* FORMATO DEL PREZZO IN EURO */
 const euro = new Intl.NumberFormat("it-IT", {
@@ -23,8 +13,6 @@ class Books extends Component {
     order: "title",
     search: "",
     maxPrice: "",
-    selectedBook: null,
-    showReviews: false,
   };
   render() {
     /* FILTRO DEI LIBRI PER TITOLO E PREZZO MASSIMO */
@@ -47,7 +35,7 @@ class Books extends Component {
       return b.price - a.price;
     });
     return (
-      <Container className="my-4">
+      <>
         {/* FILTRI: RICERCA PER TITOLO E PREZZO MASSIMO */}
         <Row className="g-3 mb-3">
           <Col md={8}>
@@ -102,17 +90,15 @@ class Books extends Component {
         {/* GRIGLIA DELLE CARD */}
         <Row className="g-3">
           {sortedBooks.map((book) => (
-            <Col xs={12} md={6} lg={3} key={book.asin}>
-              {/* AL CLICK SELEZIONO IL LIBRO E APRO LA MODALE */}
+            <Col xs={12} md={6} xl={4} key={book.asin}>
+              {/* AL CLICK COMUNICO AD App QUALE LIBRO È STATO SCELTO */}
               <Card
                 className={
-                  this.state.selectedBook?.asin === book.asin
+                  this.props.selectedAsin === book.asin
                     ? "h-100 book-card border-danger border-3"
                     : "h-100 book-card"
                 }
-                onClick={() =>
-                  this.setState({ selectedBook: book, showReviews: true })
-                }
+                onClick={() => this.props.changeSelectedBook(book.asin)}
               >
                 <Card.Img
                   variant="top"
@@ -128,24 +114,7 @@ class Books extends Component {
             </Col>
           ))}
         </Row>
-        {/* MODALE DELLE RECENSIONI */}
-        <Modal
-          show={this.state.showReviews}
-          onHide={() => this.setState({ showReviews: false })}
-        >
-          <Modal.Header closeButton>
-            <Modal.Title className="fs-5">
-              Recensioni · {this.state.selectedBook?.title}
-            </Modal.Title>
-          </Modal.Header>
-          <Modal.Body>
-            {" "}
-            {this.state.selectedBook && (
-              <CommentArea asin={this.state.selectedBook.asin} />
-            )}
-          </Modal.Body>
-        </Modal>
-      </Container>
+      </>
     );
   }
 }
